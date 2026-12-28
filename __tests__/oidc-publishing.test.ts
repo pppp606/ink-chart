@@ -123,7 +123,24 @@ describe('OIDC Publishing Workflow Validation', () => {
 
       // Validate OIDC publishing command
       assertContains(workflowContent, '--provenance');
-      assertContains(workflowContent, 'npm publish');
+      assertContains(workflowContent, 'npm stage publish');
+    });
+
+    it('should only stage releases, never publish them directly', () => {
+      const workflowContent = fs.readFileSync(workflowPath, 'utf8');
+
+      assert.doesNotMatch(workflowContent, /npm publish/);
+    });
+
+    it('should keep the OIDC permission away from jobs that run dependency code', () => {
+      const workflowContent = fs.readFileSync(workflowPath, 'utf8');
+      const [beforeStage, stageJob, ...rest] = workflowContent.split(/^ {2}stage:$/m);
+
+      assert.ok(beforeStage && stageJob);
+      assert.equal(rest.length, 0);
+      assert.doesNotMatch(beforeStage, /^\s*id-token:/m);
+      assert.match(stageJob, /^\s*id-token: write$/m);
+      assert.doesNotMatch(stageJob, /npm ci|npm run|actions\/checkout/);
     });
 
     it('should simulate authentication method detection from workflow', () => {

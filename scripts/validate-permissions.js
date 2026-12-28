@@ -27,9 +27,13 @@ const WORKFLOW_PERMISSIONS = {
   },
   'publish-npm.yml': {
     jobs: {
-      publish: {
+      build: {
         required: ['contents: read'],
-        description: 'NPM publish job only needs to read contents for npm publishing'
+        description: 'Build job runs dependency code and only needs to read contents'
+      },
+      stage: {
+        required: ['id-token: write'],
+        description: 'Stage job needs an OIDC token to upload the tarball to npm staging'
       }
     }
   }
