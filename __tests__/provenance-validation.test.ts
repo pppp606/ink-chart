@@ -129,7 +129,7 @@ describe('Provenance Attestation Validation', () => {
       const workflowContent = fs.readFileSync(workflowPath, 'utf8');
 
       // OIDC publish step must include --provenance
-      assertContains(workflowContent, 'npm publish');
+      assertContains(workflowContent, 'npm stage publish');
       assertContains(workflowContent, '--provenance');
       assertContains(workflowContent, 'id-token: write');
     });

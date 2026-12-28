@@ -93,8 +93,28 @@ This repository implements comprehensive workflow protection to prevent supply c
 #### Supply Chain Protection
 - Dependency updates through Dependabot with security review
 - Package publishing with provenance attestation
+- Staged releases that go live only after a maintainer approves them with 2FA
 - Comprehensive security scanning in CI pipeline
 - Regular security audits and compliance validation
+
+### Release Process
+
+CI can only stage a release. Publishing it requires a maintainer's 2FA.
+
+1. Merge the version bump to `main`, then push a matching `vX.Y.Z` tag.
+2. The `publish-npm.yml` workflow builds the package and runs `npm stage publish`.
+3. Find the staged version and download it for review (requires npm 11.15.0 or later and `npm login`):
+
+   ```sh
+   npm stage list @pppp606/ink-chart
+   npm stage view <stage-id>
+   npm stage download <stage-id>
+   ```
+
+4. Check that the version and commit are the intended ones, that the diff against the previous release has no unexpected files or code, and that `package.json` has no new install scripts or dependencies.
+5. Run `npm stage approve <stage-id>` to publish, or `npm stage reject <stage-id>` to discard it.
+
+The npm Trusted Publisher for this package must allow `npm stage publish` only. If it also allows `npm publish`, a modified workflow could skip the approval.
 
 ### Security Updates
 
